@@ -10,6 +10,7 @@ load(
     "kernel_module_group",
     "kernel_modules_install",
 )
+load("//system/tools/dtbtool:merge_dtbs.bzl", "target_merged_dtb")
 
 kernel_module_group(
     name = "external_modules",
@@ -117,11 +118,14 @@ pkg_install(
     destdir = "out/osom_ingot/dist",
 )
 
+target_merged_dtb("ingot", "//vendor/osom/ingot-kernel:waipio_perf")
+
 pkg_files(
     name = "ingot_dist_files",
     srcs = [
         "//vendor/osom/ingot-kernel:waipio_perf",
         ":modules_install",
+        ":ingot_merged_dtb",
         ":ingot_uapi_headers_dist_files",
         # Mixed build: Additional GKI artifacts.
         "//vendor/osom/ingot-kernel:kernel_aarch64",
