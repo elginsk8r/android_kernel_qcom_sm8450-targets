@@ -10,6 +10,7 @@ load(
     "kernel_module_group",
     "kernel_modules_install",
 )
+load("//system/tools/dtbtool:merge_dtbs.bzl", "target_merged_dtb")
 
 def target_kernel_modules(tv, kernel_path, module_path, modules):
     """External modules, their install and ABI targets."""
@@ -103,6 +104,8 @@ def target_kernel_package(
     modules = [],
     kernel_path = "//vendor/qcom/kernel",
     module_path = "//vendor/qcom/sm8450-modules",
+    dtbo_image = True,
+    dtbo_page_size = 4096,
 ):
     """Kernel dist package for <msm_target>_<variant>.
 
@@ -114,6 +117,8 @@ def target_kernel_package(
         "%b" with <msm_target>_<variant>.
       kernel_path: package of the kernel_build.
       module_path: root of the external modules.
+      dtbo_image: whether to build the merged dtb.img and dtbo.img.
+      dtbo_page_size: page size for dtbo.img.
     """
     tv = "{}_{}".format(msm_target, variant)
     kernel_build = "{}:{}".format(kernel_path, tv)
@@ -125,4 +130,7 @@ def target_kernel_package(
     if headers:
         target_kernel_uapi_headers(tv, kernel_path, module_path, headers)
         packages.append(":{}_merged_kernel_uapi_headers".format(tv))
+    if dtbo_image:
+        target_merged_dtb(tv, kernel_build, page_size = dtbo_page_size)
+        packages.append(":{}_merged_dtb".format(tv))
     target_kernel_dist(tv, kernel_path, packages)
